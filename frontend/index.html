@@ -1,0 +1,1943 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRM &#23458;&#25143;&#30011;&#20687;&#20998;&#26512;</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: oklch(96% .016 242);
+      --canvas-deep: oklch(91.5% .024 242);
+      --nav: oklch(22% .035 252);
+      --nav-soft: oklch(29% .04 252);
+      --panel: oklch(99% .004 245);
+      --panel-2: oklch(97.4% .011 245);
+      --panel-3: oklch(94.8% .016 245);
+      --ink: oklch(21% .026 252);
+      --ink-soft: oklch(35% .03 252);
+      --muted: oklch(49% .026 252);
+      --muted-2: oklch(62% .02 252);
+      --line: oklch(88% .018 245);
+      --line-strong: oklch(80% .024 245);
+      --brand: oklch(48% .17 25);
+      --brand-dark: oklch(38% .15 25);
+      --brand-soft: oklch(96.2% .03 25);
+      --brand-tint: oklch(98% .017 25);
+      --success: oklch(49% .13 163);
+      --success-soft: oklch(95.5% .038 163);
+      --blue: oklch(50% .13 245);
+      --blue-soft: oklch(95.5% .035 245);
+      --amber: oklch(58% .13 72);
+      --amber-soft: oklch(96.5% .043 72);
+      --violet: oklch(52% .12 292);
+      --violet-soft: oklch(96% .036 292);
+      --danger: oklch(52% .17 25);
+      --chart-red: oklch(47% .13 25);
+      --chart-blue: oklch(50% .075 235);
+      --chart-green: oklch(50% .07 180);
+      --chart-amber: oklch(55% .09 58);
+      --chart-violet: oklch(48% .075 292);
+      --radius: 10px;
+      --radius-lg: 14px;
+      --focus: 0 0 0 3px oklch(48% .17 25 / .18);
+      --shadow-sm: 0 1px 2px oklch(20% .03 252 / .05);
+      --shadow-md: 0 10px 28px oklch(20% .03 252 / .09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      align-items: center;
+      background: var(--brand);
+      border: 0;
+      border-radius: var(--radius);
+      color: white;
+      cursor: pointer;
+      display: inline-flex;
+      font-size: 14px;
+      font-weight: 720;
+      gap: 8px;
+      justify-content: center;
+      min-height: 42px;
+      padding: 10px 15px;
+      transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    button:focus-visible,
+    .file-picker:focus-within {
+      box-shadow: var(--focus);
+      outline: none;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: .68;
+      transform: none;
+    }
+
+    button.secondary {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--ink-soft);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: var(--panel-2);
+      color: var(--ink);
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 244px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, var(--nav) 0%, oklch(18% .035 252) 100%);
+      color: oklch(92% .015 248);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+    }
+
+    .brand-lockup {
+      align-items: center;
+      display: flex;
+      gap: 11px;
+      margin-bottom: 26px;
+      padding: 0 6px;
+    }
+
+    .brand-mark {
+      align-items: center;
+      background: var(--brand);
+      border-radius: 10px;
+      box-shadow: inset 0 -1px 0 oklch(100% 0 0 / .2);
+      color: white;
+      display: inline-flex;
+      font-size: 15px;
+      font-weight: 840;
+      height: 38px;
+      justify-content: center;
+      width: 38px;
+    }
+
+    .brand-name {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .brand-name strong {
+      color: white;
+      font-size: 15px;
+      line-height: 1.1;
+    }
+
+    .brand-name span,
+    .nav-label,
+    .sidebar-foot {
+      color: oklch(76% .022 248);
+      font-size: 12px;
+    }
+
+    .nav-label {
+      margin: 10px 8px 8px;
+    }
+
+    .nav-menu {
+      display: grid;
+      gap: 6px;
+    }
+
+    .workspace-nav {
+      position: relative;
+    }
+
+    .workspace-nav::after {
+      content: "";
+      height: 100%;
+      left: 100%;
+      position: absolute;
+      top: 0;
+      width: 12px;
+    }
+
+    .workspace-trigger {
+      pointer-events: none;
+    }
+
+    .workspace-arrow {
+      color: oklch(72% .02 248);
+      font-size: 16px;
+      margin-left: auto;
+    }
+
+    .workspace-flyout {
+      background: var(--nav);
+      border: 1px solid oklch(100% 0 0 / .14);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: grid;
+      gap: 6px;
+      left: calc(100% + 10px);
+      min-width: 190px;
+      opacity: 0;
+      padding: 8px;
+      pointer-events: none;
+      position: absolute;
+      top: 0;
+      transform: translateX(-6px);
+      transition: opacity .16s ease, transform .16s ease;
+      visibility: hidden;
+      z-index: 20;
+    }
+
+    .workspace-nav:hover .workspace-flyout,
+    .workspace-nav:focus-within .workspace-flyout {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    .workspace-nav:has(.nav-button.active) .workspace-trigger {
+      background: oklch(100% 0 0 / .12);
+      border-color: oklch(100% 0 0 / .12);
+      color: white;
+    }
+
+    .nav-button {
+      align-items: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      color: oklch(86% .018 248);
+      display: flex;
+      gap: 10px;
+      justify-content: flex-start;
+      min-height: 42px;
+      padding: 10px 11px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-button:hover:not(:disabled) {
+      background: oklch(100% 0 0 / .08);
+      transform: none;
+    }
+
+    .nav-button.active {
+      background: oklch(100% 0 0 / .12);
+      border-color: oklch(100% 0 0 / .12);
+      color: white;
+    }
+
+    .nav-icon {
+      align-items: center;
+      background: oklch(100% 0 0 / .1);
+      border-radius: 8px;
+      display: inline-flex;
+      height: 28px;
+      justify-content: center;
+      width: 28px;
+    }
+
+    .sidebar-foot {
+      border-top: 1px solid oklch(100% 0 0 / .1);
+      line-height: 1.55;
+      margin-top: auto;
+      padding: 16px 8px 0;
+    }
+
+    main {
+      min-width: 0;
+      padding: 24px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .topbar {
+      align-items: flex-start;
+      display: flex;
+      gap: 20px;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .title-block {
+      display: grid;
+      gap: 7px;
+      max-width: 760px;
+    }
+
+    .eyebrow {
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 760;
+      line-height: 1;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 820;
+      letter-spacing: 0;
+      line-height: 1.16;
+      text-wrap: balance;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 780;
+      line-height: 1.25;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 760;
+      line-height: 1.25;
+    }
+
+    .subtle,
+    .panel-copy,
+    .file-hint {
+      color: var(--muted);
+      line-height: 1.58;
+    }
+
+    .workspace-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: minmax(320px, .74fr) minmax(0, 1.42fr);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .control-panel {
+      display: grid;
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .run-card {
+      background: linear-gradient(135deg, var(--nav) 0%, var(--nav-soft) 64%, oklch(31% .065 25) 100%);
+      border: 0;
+      color: white;
+      padding: 20px;
+    }
+
+    .run-card .panel-copy {
+      color: oklch(84% .018 248);
+    }
+
+    .run-card h2 {
+      color: white;
+      font-size: 18px;
+    }
+
+    .file-picker {
+      align-items: flex-start;
+      background: oklch(100% 0 0 / .08);
+      border: 1px dashed oklch(100% 0 0 / .26);
+      border-radius: var(--radius);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      gap: 12px;
+      min-height: 126px;
+      min-width: 0;
+      padding: 15px;
+      transition: background-color .16s ease, border-color .16s ease;
+    }
+
+    .file-picker > span:last-child {
+      min-width: 0;
+    }
+
+    .file-picker:hover {
+      background: oklch(100% 0 0 / .12);
+      border-color: oklch(100% 0 0 / .44);
+    }
+
+    .file-picker input {
+      height: 1px;
+      opacity: 0;
+      position: absolute;
+      width: 1px;
+    }
+
+    .file-icon {
+      align-items: center;
+      background: var(--brand);
+      border-radius: 9px;
+      display: inline-flex;
+      flex: 0 0 auto;
+      font-size: 22px;
+      font-weight: 820;
+      height: 42px;
+      justify-content: center;
+      width: 42px;
+    }
+
+    #fileName,
+    #crmFileName {
+      display: block;
+      font-weight: 760;
+      line-height: 1.35;
+      max-width: min(245px, 100%);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-hint {
+      color: oklch(82% .018 248);
+      display: block;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: grid;
+      gap: 12px;
+    }
+
+    .run-card button {
+      background: white;
+      color: var(--brand-dark);
+      width: 100%;
+    }
+
+    .run-card button:hover:not(:disabled) {
+      background: oklch(96% .02 25);
+    }
+
+    .status {
+      align-items: flex-start;
+      background: var(--success-soft);
+      border: 1px solid oklch(85% .045 163);
+      border-radius: var(--radius);
+      color: oklch(34% .08 163);
+      display: flex;
+      gap: 10px;
+      line-height: 1.6;
+      padding: 12px;
+    }
+
+    .status::before {
+      background: var(--success);
+      border-radius: 99px;
+      content: "";
+      flex: 0 0 auto;
+      height: 8px;
+      margin-top: 7px;
+      width: 8px;
+    }
+
+    .quick-panel {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .quick-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .quick-item {
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: grid;
+      gap: 2px;
+      grid-template-columns: 30px minmax(0, 1fr);
+      min-height: 58px;
+      padding: 10px;
+    }
+
+    .quick-dot {
+      border-radius: 9px;
+      height: 30px;
+      width: 30px;
+    }
+
+    .quick-dot.red {
+      background: var(--brand-soft);
+    }
+
+    .quick-dot.blue {
+      background: var(--blue-soft);
+    }
+
+    .quick-dot.green {
+      background: var(--success-soft);
+    }
+
+    .quick-item strong {
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .quick-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .output-panel {
+      display: grid;
+      gap: 0;
+      grid-template-rows: auto minmax(0, 1fr);
+      min-height: 688px;
+    }
+
+    .output-toolbar {
+      align-items: center;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      padding: 15px 16px;
+    }
+
+    .chip {
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 680;
+      min-height: 26px;
+      padding: 5px 10px;
+    }
+
+    .output {
+      background:
+        linear-gradient(180deg, oklch(22% .035 252) 0%, oklch(18.5% .033 252) 100%);
+      color: oklch(91% .018 248);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      min-height: 620px;
+      overflow: auto;
+      padding: 16px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .result-tables {
+      background: var(--panel);
+      color: var(--ink);
+      display: grid;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      gap: 16px;
+      min-height: 620px;
+      overflow: auto;
+      padding: 16px;
+      white-space: normal;
+      word-break: normal;
+    }
+
+    .result-table {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .result-table th {
+      background: var(--panel-2);
+      width: 150px;
+    }
+
+    #crmStreamText.crm-output-mode {
+      background: var(--panel-2);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 0;
+      white-space: normal;
+      word-break: normal;
+    }
+
+    .crm-detail {
+      display: grid;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .crm-summary {
+      background:
+        linear-gradient(135deg, var(--brand-tint) 0%, var(--panel) 58%, var(--blue-soft) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(130px, .55fr));
+      padding: 18px;
+    }
+
+    .crm-summary-main {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .crm-summary-name {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .crm-summary-name strong {
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: 840;
+      line-height: 1.1;
+    }
+
+    .crm-summary-note {
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 70ch;
+    }
+
+    .crm-summary-item {
+      align-content: start;
+      background: oklch(100% 0 0 / .62);
+      border: 1px solid oklch(100% 0 0 / .72);
+      border-radius: var(--radius);
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+    }
+
+    .crm-summary-item span,
+    .crm-field-label,
+    .crm-evidence-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .crm-summary-item strong {
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .crm-section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .crm-section-header {
+      align-items: center;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      padding: 14px 16px;
+    }
+
+    .crm-section-header h3 {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 820;
+    }
+
+    .crm-field-grid {
+      display: grid;
+      gap: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .crm-field {
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 8px;
+      min-height: 92px;
+      padding: 14px 16px;
+    }
+
+    .crm-field:nth-child(odd) {
+      border-right: 1px solid var(--line);
+    }
+
+    .crm-field:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+
+    .crm-field-value {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 720;
+      line-height: 1.45;
+    }
+
+    .crm-muted-value {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .crm-field-meta {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .crm-confidence {
+      align-items: center;
+      background: var(--success-soft);
+      border-radius: 999px;
+      color: oklch(34% .08 163);
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 760;
+      min-height: 24px;
+      padding: 4px 8px;
+    }
+
+    .crm-confidence.low {
+      background: var(--amber-soft);
+      color: oklch(38% .09 72);
+    }
+
+    .crm-evidence {
+      background: var(--panel-2);
+      border-radius: var(--radius);
+      color: var(--muted);
+      line-height: 1.58;
+      padding: 10px 12px;
+    }
+
+    .crm-todo-list {
+      display: grid;
+      gap: 8px;
+      padding: 14px 16px 16px;
+    }
+
+    .crm-todo {
+      align-items: flex-start;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 26px minmax(0, 1fr);
+      padding: 10px 12px;
+    }
+
+    .crm-todo-index {
+      align-items: center;
+      background: var(--brand-soft);
+      border-radius: 999px;
+      color: var(--brand-dark);
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 820;
+      height: 24px;
+      justify-content: center;
+      width: 24px;
+    }
+
+    .metrics {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--panel);
+      display: grid;
+      gap: 8px;
+      min-height: 104px;
+      padding: 16px;
+    }
+
+    .metric strong {
+      font-size: 30px;
+      font-weight: 840;
+      letter-spacing: 0;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .analysis-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, .9fr);
+    }
+
+    .chart-panel,
+    .table-panel {
+      padding: 16px;
+    }
+
+    .chart-title-row {
+      align-items: center;
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .side-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+    }
+
+    #bubbleChart {
+      background: radial-gradient(circle at 50% 45%, var(--panel) 0%, oklch(96.5% .008 245) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      height: 500px;
+      min-height: 420px;
+    }
+
+    .small-chart {
+      height: 250px;
+    }
+
+    .feature-podium {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr;
+      margin-top: 12px;
+    }
+
+    .podium-item {
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      min-width: 0;
+      min-height: 64px;
+      padding: 10px 12px;
+    }
+
+    .podium-item img,
+    .rank-badge {
+      height: 34px;
+      width: 34px;
+    }
+
+    .rank-badge {
+      align-items: center;
+      background: var(--panel-3);
+      border-radius: 999px;
+      color: var(--muted-strong);
+      display: inline-flex;
+      font-size: 15px;
+      font-weight: 820;
+      justify-content: center;
+    }
+
+    .podium-rank,
+    .podium-count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .podium-count {
+      white-space: nowrap;
+    }
+
+    .podium-feature {
+      font-size: 14px;
+      font-weight: 780;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .podium-meta {
+      min-width: 0;
+    }
+
+    .bubble {
+      opacity: .92;
+      transition: r .2s ease, fill .2s ease, opacity .2s ease;
+    }
+
+    .bubble-label {
+      fill: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: none;
+      text-anchor: middle;
+    }
+
+    .bubble-count {
+      fill: white;
+      font-size: 12px;
+      font-weight: 820;
+      pointer-events: none;
+      text-anchor: middle;
+    }
+
+    .axis-label {
+      fill: var(--muted);
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .records-panel {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 820px;
+      width: 100%;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover td {
+      background: var(--panel-2);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      background: var(--brand-soft);
+      border-radius: 999px;
+      color: var(--brand-dark);
+      display: inline-flex;
+      font-size: 12px;
+      line-height: 1;
+      padding: 5px 8px;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 1080px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        min-height: auto;
+        position: static;
+      }
+
+      .nav-menu {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .workspace-flyout {
+        background: oklch(100% 0 0 / .05);
+        box-shadow: none;
+        display: grid;
+        left: auto;
+        margin-top: 6px;
+        min-width: 0;
+        opacity: 1;
+        pointer-events: auto;
+        position: static;
+        transform: none;
+        visibility: visible;
+      }
+
+      .workspace-nav::after {
+        display: none;
+      }
+
+      .sidebar-foot {
+        display: none;
+      }
+
+      .workspace-grid,
+      .analysis-grid,
+      .crm-summary,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .crm-field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .crm-field:nth-child(odd) {
+        border-right: 0;
+      }
+
+      .crm-field:nth-last-child(-n + 2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .crm-field:last-child {
+        border-bottom: 0;
+      }
+
+      .output-panel {
+        min-height: 520px;
+      }
+
+      .output,
+      .result-tables {
+        min-height: 460px;
+      }
+
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 16px;
+      }
+
+      .sidebar {
+        padding: 16px;
+      }
+
+      .topbar {
+        flex-direction: column;
+      }
+
+      .nav-menu {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand-lockup">
+        <span class="brand-mark">SA</span>
+        <div class="brand-name">
+          <strong>CRM &#23458;&#25143;&#30011;&#20687;&#20998;&#26512;</strong>
+        </div>
+      </div>
+
+      <div class="nav-label">&#24037;&#20316;&#21306;</div>
+      <nav class="nav-menu">
+        <button id="crmButton" class="nav-button active" type="button">
+          <span class="nav-icon">01</span>
+          <span>CRM &#23458;&#25143;&#30011;&#20687;</span>
+        </button>
+        <button id="nextButton" class="nav-button" type="button">
+          <span class="nav-icon">02</span>
+          <span>&#21382;&#21490;&#32467;&#26524;</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main>
+      <section id="analysisPage" class="page">
+        <div class="topbar">
+          <div class="title-block">
+            <div class="eyebrow">历史分析</div>
+            <h1>客户意向、车型热度与关注点分布</h1>
+          </div>
+          <button id="refreshButton" class="secondary">刷新数据</button>
+        </div>
+
+        <div class="metrics">
+          <div class="panel metric"><span>记录总数</span><strong id="totalCount">0</strong></div>
+          <div class="panel metric"><span>品牌数量</span><strong id="brandCount">0</strong></div>
+          <div class="panel metric"><span>车型数量</span><strong id="modelCount">0</strong></div>
+          <div class="panel metric"><span>关注点数量</span><strong id="featureCount">0</strong></div>
+        </div>
+
+        <section class="analysis-grid">
+          <div class="panel chart-panel">
+            <div class="chart-title-row">
+              <h2>关注点 Bubble Plot</h2>
+              <span class="chip">按提及次数聚合</span>
+            </div>
+            <svg id="bubbleChart" role="img" aria-label="过往记录关注点气泡图"></svg>
+            <div id="featurePodium" class="feature-podium"></div>
+          </div>
+
+          <div class="side-grid">
+            <div class="panel chart-panel">
+              <h2>品牌分布</h2>
+              <svg id="brandChart" class="small-chart" role="img" aria-label="品牌分析图"></svg>
+            </div>
+            <div class="panel chart-panel">
+              <h2>车型热度</h2>
+              <svg id="modelChart" class="small-chart" role="img" aria-label="车型分析图"></svg>
+            </div>
+            <div class="panel chart-panel">
+              <h2>能源类型</h2>
+              <svg id="energyChart" class="small-chart" role="img" aria-label="能源类型饼图"></svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel table-panel records-panel">
+          <h2>最近记录</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th>客户</th>
+                  <th>手机号</th>
+                  <th>品牌</th>
+                  <th>车型</th>
+                  <th>能源</th>
+                  <th>关注点</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="crmPage" class="page active">
+        <div class="topbar">
+          <div class="title-block">
+            <div class="eyebrow">CRM 商机采集</div>
+            <h1>从实际到店沟通中提取客户画像</h1>
+            <p class="subtle">上传后会进行画像处理等待，并展示提取结果。</p>
+          </div>
+        </div>
+        <div class="workspace-grid">
+          <div class="control-stack">
+            <div class="panel control-panel run-card">
+              <div>
+                <h2>到店录音</h2>
+                <p class="panel-copy">上传客户与销售顾问的到店沟通录音，系统等待一段时间后返回客户画像结果。</p>
+              </div>
+              <div class="actions">
+                <label class="file-picker">
+                  <input id="crmAudioInput" type="file" accept="audio/*">
+                  <span class="file-icon">+</span>
+                  <span>
+                    <span id="crmFileName">选择到店录音</span>
+                    <span class="file-hint">支持 mp3、m4a、wav 等常见音频格式。</span>
+                  </span>
+                </label>
+                <button id="crmRunButton">提取客户画像</button>
+              </div>
+            </div>
+            <div class="panel quick-panel">
+              <h2>当前状态</h2>
+              <div id="crmStatusText" class="status">等待上传到店录音。</div>
+            </div>
+          </div>
+          <div class="panel output-panel">
+            <div class="output-toolbar">
+              <h2>&#23458;&#25143;&#30011;&#20687;&#32467;&#26524;</h2>
+              <button id="crmNextButton" class="secondary" type="button" disabled>&#19979;&#19968;&#27493;&#26597;&#30475;&#21382;&#21490;&#32467;&#26524;</button>
+            </div>
+            <div id="crmStreamText" class="output">尚未运行。</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const audioInput = document.querySelector("#audioInput");
+    const fileName = document.querySelector("#fileName");
+    const runButton = document.querySelector("#runButton");
+    const refreshButton = document.querySelector("#refreshButton");
+    const streamText = document.querySelector("#streamText");
+    const statusText = document.querySelector("#statusText");
+    const analysisPage = document.querySelector("#analysisPage");
+    const crmPage = document.querySelector("#crmPage");
+    const nextButton = document.querySelector("#nextButton");
+    const crmButton = document.querySelector("#crmButton");
+    const crmNextButton = document.querySelector("#crmNextButton");
+    const crmAudioInput = document.querySelector("#crmAudioInput");
+    const crmFileName = document.querySelector("#crmFileName");
+    const crmRunButton = document.querySelector("#crmRunButton");
+    const crmStreamText = document.querySelector("#crmStreamText");
+    const crmStatusText = document.querySelector("#crmStatusText");
+    const bubbleSvg = document.querySelector("#bubbleChart");
+    const featurePodium = document.querySelector("#featurePodium");
+    const brandSvg = document.querySelector("#brandChart");
+    const modelSvg = document.querySelector("#modelChart");
+    const energySvg = document.querySelector("#energyChart");
+    const recordsTable = document.querySelector("#recordsTable");
+
+    let latestRecordsPayload = null;
+    let currentPage = "crm";
+
+    function themeColor(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function parseSse(buffer, onEvent) {
+      const parts = buffer.split("\n\n");
+      const rest = parts.pop();
+
+      for (const part of parts) {
+        const eventLine = part.split("\n").find((line) => line.startsWith("event:"));
+        const dataLines = part.split("\n").filter((line) => line.startsWith("data:"));
+        if (!dataLines.length) continue;
+
+        const event = eventLine ? eventLine.replace("event:", "").trim() : "message";
+        const data = dataLines.map((line) => line.replace("data:", "").trim()).join("\n");
+        onEvent(event, JSON.parse(data));
+      }
+
+      return rest;
+    }
+
+    function switchPage(page) {
+      currentPage = page;
+      analysisPage.classList.toggle("active", page === "analysis");
+      crmPage.classList.toggle("active", page === "crm");
+      nextButton.classList.toggle("active", page === "analysis");
+      crmButton.classList.toggle("active", page === "crm");
+      if (page === "analysis") loadRecords();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function isPlainObject(value) {
+      return value && typeof value === "object" && !Array.isArray(value);
+    }
+
+    function isEmptyValue(value) {
+      if (value === null || value === undefined || value === "") return true;
+      if (Array.isArray(value)) return value.length === 0 || value.every(isEmptyValue);
+      if (isPlainObject(value)) return Object.keys(value).length === 0;
+      return false;
+    }
+
+    function displayValue(value) {
+      if (Array.isArray(value)) return value.map(displayValue).join("、");
+      if (isPlainObject(value)) return JSON.stringify(value, null, 2);
+      if (typeof value === "boolean") return value ? "是" : "否";
+      return String(value);
+    }
+
+    function maskName(name) {
+      const value = String(name || "").trim();
+      return value ? `${value.slice(0, 1)}****` : "";
+    }
+
+    function maskPhone(phone) {
+      const value = String(phone || "").trim();
+      return value ? `${value.slice(0, 3)}****` : "";
+    }
+
+    function displayFieldValue(key, value) {
+      if (key === "customer_name") return maskName(value);
+      if (key === "customer_phone") return maskPhone(value);
+      return displayValue(value);
+    }
+
+    function renderDifyOutput(value) {
+      const modelLabels = {
+        brand: "品牌",
+        model: "意向车型",
+        interested_features: "关注点",
+        budget: "预算",
+        energy_type: "能源类型",
+        usage_scenarios: "用车场景",
+      };
+      const reservationLabels = {
+        customer_name: "客户姓名",
+        customer_phone: "客户手机号",
+        model: "预约车型",
+        appointment_time: "预约时间",
+        appointment_store: "预约门店",
+        sales_person: "销售顾问",
+        customer_requirements: "客户需求",
+        needs_license: "是否需要驾照",
+        appointment_status: "预约状态",
+      };
+      const paymentLabels = {
+        model: "购车车型",
+        payment_method: "付款方式",
+        down_payment: "首付",
+        loan_amount: "贷款金额",
+        loan_term: "贷款期限",
+        monthly_payment: "月供",
+        total_price: "总价",
+        discount: "优惠",
+        trade_in: "置换",
+        insurance: "保险",
+        purchase_tax: "购置税",
+        payment_status: "付款状态",
+      };
+
+      const rows = [
+        ...resultRows(value.model_evaluation, modelLabels),
+        ...resultRows(value.test_reservation, reservationLabels),
+        ...resultRows(value.car_payment, paymentLabels),
+      ];
+
+      if (!rows.length) return "";
+      return `
+        <div class="result-tables">
+          <table class="result-table">
+            <tbody>${rows.join("")}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function resultRows(data, labels) {
+      if (!isPlainObject(data)) return [];
+
+      return Object.entries(data)
+        .filter(([, value]) => !isEmptyValue(value))
+        .map(([key, value]) => `
+          <tr>
+            <th>${escapeHtml(labels[key] || key)}</th>
+            <td>${escapeHtml(displayFieldValue(key, value))}</td>
+          </tr>
+        `);
+    }
+
+    function showOutput(value) {
+      streamText.classList.remove("result-tables");
+      if (typeof value === "string") {
+        streamText.textContent = value || "无输出。";
+        return;
+      }
+
+      const html = renderDifyOutput(value);
+      if (html) {
+        streamText.innerHTML = html;
+        return;
+      }
+
+      streamText.textContent = JSON.stringify(value, null, 2);
+    }
+
+    function renderCrmOutput(value) {
+      if (!isPlainObject(value)) return `<pre>${escapeHtml(displayValue(value))}</pre>`;
+
+      const groups = [
+        {
+          title: "客户信息",
+          fields: ["客户姓名", "客户电话", "客户性别", "客户年龄", "客户城市", "是否常驻本地", "婚姻状况", "孩子数量", "客户类别"],
+        },
+        {
+          title: "购车需求",
+          fields: ["主意向车系", "次意向车系", "购车预算", "购车周期", "购车用途", "动力偏好", "金融方案", "首购增换购", "现是否有车", "关注竞品", "关注点", "购车决策人"],
+        },
+        {
+          title: "商机跟进",
+          fields: ["是否到店", "客户级别", "来源渠道", "下次跟进时间", "是否参加活动", "重点客户"],
+        },
+        {
+          title: "系统标签与备注",
+          fields: ["自定义标签", "客户备注"],
+        },
+      ];
+
+      const fieldValue = (key) => {
+        const field = value[key];
+        return isPlainObject(field) && Object.hasOwn(field, "value") ? field.value : field;
+      };
+      const customerName = fieldValue("客户姓名") || "未识别客户";
+      const phone = fieldValue("客户电话") || "未识别电话";
+      const model = fieldValue("主意向车系") || "未识别车型";
+      const level = fieldValue("客户级别") || "未定级";
+      const cycle = fieldValue("购车周期") || "未识别周期";
+      const budget = fieldValue("购车预算") || "未识别预算";
+      const note = fieldValue("客户备注");
+
+      const sections = groups.map((group) => {
+        const fields = group.fields
+          .filter((key) => !isEmptyValue(value[key]))
+          .map((key) => renderCrmField(key, value[key]))
+          .join("");
+        if (!fields) return "";
+        return `
+          <section class="crm-section">
+            <div class="crm-section-header">
+              <h3>${escapeHtml(group.title)}</h3>
+              <span class="chip">${group.fields.filter((key) => !isEmptyValue(value[key])).length} 项</span>
+            </div>
+            <div class="crm-field-grid">${fields}</div>
+          </section>
+        `;
+      }).join("");
+
+      const todos = renderCrmTodos(fieldValue("待办事项"));
+      return `
+        <div class="crm-detail">
+          <section class="crm-summary">
+            <div class="crm-summary-main">
+              <div class="crm-summary-name">
+                <strong>${escapeHtml(customerName)}</strong>
+                <span class="chip">${escapeHtml(phone)}</span>
+              </div>
+              <p class="crm-summary-note">${escapeHtml(note || "已完成语音字段提取，请核对低置信度字段和证据来源。")}</p>
+            </div>
+            <div class="crm-summary-item"><span>主意向车系</span><strong>${escapeHtml(displayValue(model))}</strong></div>
+            <div class="crm-summary-item"><span>客户级别</span><strong>${escapeHtml(displayValue(level))}</strong></div>
+            <div class="crm-summary-item"><span>预算 / 周期</span><strong>${escapeHtml(displayValue(budget))} · ${escapeHtml(displayValue(cycle))}</strong></div>
+          </section>
+          ${sections}
+          ${todos}
+        </div>
+      `;
+    }
+
+    function renderCrmField(key, field) {
+      const hasMeta = isPlainObject(field) && Object.hasOwn(field, "value");
+      const value = hasMeta ? field.value : field;
+      const score = hasMeta && typeof field.score === "number" ? field.score : null;
+      const evidence = hasMeta ? field.evidence : null;
+      const isEmpty = isEmptyValue(value);
+      const confidence = score === null ? "" : `<span class="crm-confidence ${score < 0.7 ? "low" : ""}">置信度 ${escapeHtml(score)}</span>`;
+      const evidenceHtml = evidence ? `
+        <div class="crm-evidence">
+          <div class="crm-evidence-label">依据</div>
+          ${escapeHtml(evidence)}
+        </div>
+      ` : "";
+
+      return `
+        <article class="crm-field">
+          <div class="crm-field-meta">
+            <span class="crm-field-label">${escapeHtml(key)}</span>
+            ${confidence}
+          </div>
+          <div class="crm-field-value ${isEmpty ? "crm-muted-value" : ""}">${escapeHtml(isEmpty ? "待补充" : displayValue(value))}</div>
+          ${evidenceHtml}
+        </article>
+      `;
+    }
+
+    function renderCrmTodos(todos) {
+      if (isEmptyValue(todos)) return "";
+      const items = Array.isArray(todos) ? todos : String(todos).split(/\n+/).filter(Boolean);
+      if (!items.length) return "";
+      return `
+        <section class="crm-section">
+          <div class="crm-section-header">
+            <h3>待办事项</h3>
+            <span class="chip">${items.length} 项</span>
+          </div>
+          <div class="crm-todo-list">
+            ${items.map((item, index) => `
+              <div class="crm-todo">
+                <span class="crm-todo-index">${index + 1}</span>
+                <span>${escapeHtml(item)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    async function runCrmWorkflow() {
+      crmRunButton.disabled = true;
+      crmRunButton.textContent = "提取中...";
+      crmStreamText.classList.remove("crm-output-mode");
+      crmStreamText.textContent = "";
+      crmStatusText.textContent = "正在提交到店录音并提取客户画像。";
+      try {
+        const formData = new FormData();
+        if (crmAudioInput.files[0]) formData.append("audio", crmAudioInput.files[0]);
+        const response = await fetch("/api/crm-profile/stream", { method: "POST", body: formData });
+        if (!response.ok || !response.body) throw new Error(`请求失败：${response.status}`);
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let sseBuffer = "";
+        let resultOutput = null;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          sseBuffer += decoder.decode(value, { stream: true });
+          sseBuffer = parseSse(sseBuffer, (event, payload) => {
+            if (event === "upload") crmStatusText.textContent = `音频已上传：${payload.file || "已上传"}。`;
+            if (event === "waiting") crmStatusText.textContent = `已接收 ${payload.file || "录音"}，处理中，请稍后。`;
+            if (event === "result") {
+              resultOutput = payload.outputs;
+              crmStreamText.classList.add("crm-output-mode");
+              crmStreamText.innerHTML = renderCrmOutput(resultOutput);
+              crmStatusText.textContent = "\u5ba2\u6237\u753b\u50cf\u63d0\u53d6\u5b8c\u6210\uff0c\u6b63\u5728\u5199\u5165\u5386\u53f2\u5206\u6790\u3002";
+            }
+            if (event === "record") {
+              latestRecordsPayload = payload.records;
+              crmStatusText.textContent = "\u5ba2\u6237\u753b\u50cf\u5df2\u5199\u5165\u5386\u53f2\u5206\u6790\u3002";
+              crmNextButton.disabled = false;
+              if (currentPage === "analysis") renderAnalysis(latestRecordsPayload);
+            }
+            if (event === "error") {
+              crmStreamText.classList.remove("crm-output-mode");
+              crmStreamText.textContent = payload.detail ? `${payload.message}\n${payload.detail}` : payload.message;
+              crmStatusText.textContent = "客户画像工作流运行失败。";
+            }
+          });
+        }
+        if (!resultOutput && !crmStreamText.textContent.trim()) crmStreamText.textContent = "没有返回可展示的画像结果。";
+      } catch (error) {
+        crmStreamText.classList.remove("crm-output-mode");
+        crmStreamText.textContent = error.message || "客户画像工作流请求失败。";
+        crmStatusText.textContent = "运行失败，请检查 CRM Dify 配置。";
+      } finally {
+        crmRunButton.disabled = false;
+        crmRunButton.textContent = "重新提取画像";
+      }
+    }
+
+    async function runWorkflow() {
+      runButton.disabled = true;
+      runButton.textContent = "运行中...";
+      streamText.classList.remove("result-tables");
+      streamText.textContent = "";
+      statusText.textContent = "正在提交录音并分析。";
+
+      try {
+        const formData = new FormData();
+        if (audioInput.files[0]) {
+          formData.append("audio", audioInput.files[0]);
+        }
+
+        const response = await fetch("/api/workflow/stream", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok || !response.body) {
+          throw new Error(`请求失败：${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let sseBuffer = "";
+        let textBuffer = "";
+        let resultOutput = null;
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          sseBuffer += decoder.decode(value, { stream: true });
+          sseBuffer = parseSse(sseBuffer, (event, payload) => {
+            if (event === "upload") {
+              statusText.textContent = `音频已上传：${payload.file || "已上传"}。`;
+            }
+
+            if (event === "chunk") {
+              textBuffer += payload.text;
+            }
+
+            if (event === "result") {
+              resultOutput = payload.outputs;
+              showOutput(resultOutput);
+              statusText.textContent = "分析已完成，结果已加入历史记录。";
+            }
+
+            if (event === "record") {
+              latestRecordsPayload = payload.records;
+            }
+
+            if (event === "error") {
+              streamText.textContent = payload.detail
+                ? `${payload.message}\n${payload.detail}`
+                : payload.message;
+              statusText.textContent = "工作流运行失败。";
+            }
+
+            if (event === "done" && !resultOutput && textBuffer) {
+              showOutput(textBuffer);
+            }
+          });
+
+          streamText.scrollTop = streamText.scrollHeight;
+        }
+
+        if (!streamText.textContent.trim()) {
+          streamText.textContent = resultOutput ? streamText.textContent : "没有返回可展示的输出。";
+        }
+      } catch (error) {
+        streamText.textContent = error.message || "工作流请求失败。";
+        statusText.textContent = "工作流运行失败，请检查后端服务配置。";
+      } finally {
+        runButton.disabled = false;
+        runButton.textContent = "重新开始分析";
+      }
+    }
+
+    async function loadRecords() {
+      const payload = latestRecordsPayload || await fetch("/api/records").then((response) => response.json());
+      latestRecordsPayload = payload;
+      renderAnalysis(payload);
+    }
+
+    function renderAnalysis(payload) {
+      const records = payload.records || [];
+      document.querySelector("#totalCount").textContent = records.length;
+      document.querySelector("#brandCount").textContent = payload.brands.length;
+      document.querySelector("#modelCount").textContent = payload.models.length;
+      document.querySelector("#featureCount").textContent = payload.features.filter((item) => item.count > 0).length;
+
+      renderBubbles(payload.features);
+      renderBarChart(brandSvg, payload.brands, themeColor("--chart-red"));
+      renderBarChart(modelSvg, payload.models.slice(0, 8), themeColor("--chart-blue"));
+      renderPieChart(energySvg, payload.energy_types);
+      renderTable(records);
+    }
+
+    function renderTable(records) {
+      recordsTable.innerHTML = records.slice().reverse().slice(0, 12).map((record) => {
+        const tags = (record.features || [])
+          .map((feature) => `<span class="tag">${escapeHtml(feature)}</span>`)
+          .join("");
+        return `
+          <tr>
+            <td>${escapeHtml(record.created_at || "")}</td>
+            <td>${maskName(record.customer_name)}</td>
+            <td>${maskPhone(record.customer_phone)}</td>
+            <td>${escapeHtml(record.brand || "")}</td>
+            <td>${displayModels(record)}</td>
+            <td>${escapeHtml(record.energy_type || "")}</td>
+            <td><div class="tag-list">${tags}</div></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function displayModels(record) {
+      const models = Array.isArray(record.models) && record.models.length
+        ? record.models
+        : [record.model].filter(Boolean);
+      return models.map(escapeHtml).join("、");
+    }
+
+    function renderBubbles(features = []) {
+      const width = bubbleSvg.clientWidth || 760;
+      const height = bubbleSvg.clientHeight || 520;
+      const padding = 76;
+      const active = features.filter((item) => item.count > 0);
+      const maxCount = Math.max(...active.map((item) => item.count), 1);
+
+      bubbleSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      bubbleSvg.innerHTML = "";
+
+      const bubbles = active.map((item) => ({
+        feature: item.feature,
+        count: item.count,
+        radius: 22 + (item.count / maxCount) * 42,
+        x: padding + Math.random() * Math.max(width - padding * 2, 1),
+        y: padding + Math.random() * Math.max(height - padding * 2, 1),
+      }));
+
+      for (let step = 0; step < 180; step += 1) {
+        for (const bubble of bubbles) {
+          bubble.x += (width / 2 - bubble.x) * 0.008;
+          bubble.y += (height / 2 - bubble.y) * 0.008;
+          bubble.x = Math.min(width - bubble.radius - 24, Math.max(bubble.radius + 24, bubble.x));
+          bubble.y = Math.min(height - bubble.radius - 34, Math.max(bubble.radius + 24, bubble.y));
+        }
+
+        for (let i = 0; i < bubbles.length; i += 1) {
+          for (let j = i + 1; j < bubbles.length; j += 1) {
+            const a = bubbles[i];
+            const b = bubbles[j];
+            const dx = b.x - a.x || 0.01;
+            const dy = b.y - a.y || 0.01;
+            const distance = Math.hypot(dx, dy);
+            const minDistance = a.radius + b.radius + 42;
+
+            if (distance < minDistance) {
+              const push = (minDistance - distance) / distance / 2;
+              a.x -= dx * push;
+              a.y -= dy * push;
+              b.x += dx * push;
+              b.y += dy * push;
+            }
+          }
+        }
+      }
+
+      bubbles.forEach(({ feature, count, radius, x, y }) => {
+        const color = bubbleColor(count);
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.innerHTML = `
+          <circle class="bubble" cx="${x}" cy="${y}" r="${radius}" fill="${color}">
+            <title>${feature}: ${count} 次</title>
+          </circle>
+          <text class="bubble-count" x="${x}" y="${y + 4}">${count}</text>
+          <text class="bubble-label" x="${x}" y="${y + radius + 24}">${feature}</text>
+        `;
+        bubbleSvg.appendChild(group);
+      });
+
+      renderFeaturePodium(active);
+    }
+
+    function bubbleColor(count) {
+      if (count > 10) return themeColor("--chart-red");
+      if (count >= 5) return themeColor("--chart-green");
+      return themeColor("--chart-blue");
+    }
+
+    function medalImage(rank) {
+      const fills = ["#b08a46", "#98a2ad", "#9a6f52"];
+      const labels = ["1", "2", "3"];
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <rect x="18" y="4" width="10" height="24" rx="3" fill="#8f3a3c"/>
+          <rect x="36" y="4" width="10" height="24" rx="3" fill="#526f8e"/>
+          <circle cx="32" cy="36" r="20" fill="${fills[rank]}"/>
+          <circle cx="32" cy="36" r="14" fill="none" stroke="#f7efd9" stroke-width="3"/>
+          <text x="32" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff">${labels[rank]}</text>
+        </svg>
+      `;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function renderFeaturePodium(features) {
+      const topFeatures = features
+        .slice()
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+      const rankNames = ["冠军", "亚军", "季军", "第 4 名", "第 5 名"];
+
+      featurePodium.innerHTML = topFeatures.map((item, index) => `
+        <div class="podium-item">
+          ${index < 3
+            ? `<img src="${medalImage(index)}" alt="${rankNames[index]}">`
+            : `<span class="rank-badge">${index + 1}</span>`}
+          <div class="podium-meta">
+            <div class="podium-rank">${rankNames[index]}</div>
+            <div class="podium-feature" title="${escapeHtml(item.feature)}">${escapeHtml(item.feature)}</div>
+          </div>
+          <div class="podium-count">${item.count} 次提及</div>
+        </div>
+      `).join("");
+    }
+
+    function renderBarChart(svg, items, color) {
+      const width = svg.clientWidth || 360;
+      const height = svg.clientHeight || 270;
+      const left = 86;
+      const right = 28;
+      const rowHeight = 26;
+      const maxCount = Math.max(...items.map((item) => item.count), 1);
+
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = "";
+
+      items.forEach((item, index) => {
+        const y = 24 + index * rowHeight;
+        const barWidth = (width - left - right) * (item.count / maxCount);
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.innerHTML = `
+          <text class="axis-label" x="0" y="${y + 14}">${item.label}</text>
+          <rect x="${left}" y="${y}" width="${barWidth}" height="16" rx="4" fill="${color}"></rect>
+          <text class="axis-label" x="${left + barWidth + 8}" y="${y + 13}">${item.count}</text>
+        `;
+        svg.appendChild(group);
+      });
+    }
+
+    function polarToCartesian(cx, cy, radius, angle) {
+      return {
+        x: cx + radius * Math.cos(angle),
+        y: cy + radius * Math.sin(angle),
+      };
+    }
+
+    function piePath(cx, cy, radius, startAngle, endAngle) {
+      const start = polarToCartesian(cx, cy, radius, startAngle);
+      const end = polarToCartesian(cx, cy, radius, endAngle);
+      const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+      return `M ${cx} ${cy} L ${start.x} ${start.y} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x} ${end.y} Z`;
+    }
+
+    function renderPieChart(svg, items) {
+      const width = svg.clientWidth || 360;
+      const height = svg.clientHeight || 270;
+      const radius = Math.min(width, height) * 0.32;
+      const cx = width * 0.36;
+      const cy = height * 0.5;
+      const total = Math.max(items.reduce((sum, item) => sum + item.count, 0), 1);
+      const colors = [
+        themeColor("--chart-green"),
+        themeColor("--chart-blue"),
+        themeColor("--chart-amber"),
+        themeColor("--chart-red"),
+        themeColor("--chart-violet"),
+      ];
+      let angle = -Math.PI / 2;
+
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = "";
+
+      items.forEach((item, index) => {
+        const sliceAngle = (item.count / total) * Math.PI * 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", piePath(cx, cy, radius, angle, angle + sliceAngle));
+        path.setAttribute("fill", colors[index % colors.length]);
+        path.innerHTML = `<title>${item.label}: ${item.count}</title>`;
+        svg.appendChild(path);
+        angle += sliceAngle;
+      });
+
+      items.forEach((item, index) => {
+        const y = 48 + index * 24;
+        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        group.innerHTML = `
+          <rect x="${width * 0.68}" y="${y - 11}" width="12" height="12" rx="3" fill="${colors[index % colors.length]}"></rect>
+          <text class="axis-label" x="${width * 0.68 + 18}" y="${y}">${item.label} ${item.count}</text>
+        `;
+        svg.appendChild(group);
+      });
+    }
+
+    function truncateFileName(name, maxLength = 24) {
+      if (!name || name.length <= maxLength) return name || "";
+      const dotIndex = name.lastIndexOf(".");
+      const extension = dotIndex > 0 && name.length - dotIndex <= 8 ? name.slice(dotIndex) : "";
+      const base = extension ? name.slice(0, dotIndex) : name;
+      const headLength = Math.max(6, maxLength - extension.length - 3);
+      return `${base.slice(0, headLength)}***${extension}`;
+    }
+
+    if (audioInput) {
+      audioInput.addEventListener("change", () => {
+        fileName.textContent = truncateFileName(audioInput.files[0]?.name) || "\u9009\u62e9\u97f3\u9891\u6587\u4ef6";
+      });
+    }
+    if (runButton) runButton.addEventListener("click", runWorkflow);
+    crmAudioInput.addEventListener("change", () => {
+      crmFileName.textContent = truncateFileName(crmAudioInput.files[0]?.name) || "选择到店录音";
+    });
+    crmRunButton.addEventListener("click", runCrmWorkflow);
+    crmButton.addEventListener("click", () => switchPage("crm"));
+    crmNextButton.addEventListener("click", () => switchPage("analysis"));
+    refreshButton.addEventListener("click", () => {
+      latestRecordsPayload = null;
+      loadRecords();
+    });
+
+    nextButton.addEventListener("click", () => switchPage("analysis"));
+    window.addEventListener("resize", () => {
+      if (currentPage === "analysis" && latestRecordsPayload) renderAnalysis(latestRecordsPayload);
+    });
+  </script>
+</body>
+</html>
